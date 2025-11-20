@@ -1,0 +1,60 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Cart Price Calculator</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; max-width:700px; }
+    textarea { width:100%; height:120px; font-family: monospace; }
+    .result { margin-top: 1rem; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>Cart Price Calculator</h1>
+  <p>Enter JSON for items (example below):</p>
+
+  <textarea id="itemsInput">{
+  "items": [
+    { "name": "Pen", "price": 10, "qty": 3 },
+    { "name": "Notebook", "price": 40, "qty": 2 }
+  ]
+}</textarea>
+
+  <div>
+    <button id="calcBtn">Calculate Total</button>
+  </div>
+
+  <div class="result" id="result"></div>
+
+  <script>
+    document.getElementById("calcBtn").addEventListener("click", async () => {
+      const resultEl = document.getElementById("result");
+      resultEl.textContent = "Calculating...";
+
+      let body;
+      try {
+        body = JSON.parse(document.getElementById("itemsInput").value);
+      } catch (e) {
+        resultEl.textContent = "Invalid JSON in textarea.";
+        return;
+      }
+
+      try {
+        const res = await fetch("/cart/total", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body)
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          resultEl.textContent = "Error: " + (data.error || JSON.stringify(data));
+        } else {
+          resultEl.textContent = "Total = " + data.total;
+        }
+      } catch (err) {
+        resultEl.textContent = "Network error: " + err.message;
+      }
+    });
+  </script>
+</body>
+</html>
